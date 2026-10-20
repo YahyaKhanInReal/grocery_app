@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:grocery_app/Screens/Home/beverages.dart';
+import 'package:grocery_app/Screens/admin/add_category.dart';
+import 'package:grocery_app/Services/categoryService.dart';
 import 'package:grocery_app/Utils/app_assets.dart';
+import 'package:grocery_app/Widgets/customCategoryContainer.dart';
+import 'package:grocery_app/model/categoryModel.dart';
+import 'package:grocery_app/model/productModel.dart';
 import 'package:grocery_app/model/product_model.dart';
+import 'package:provider/provider.dart';
 
 import '../../Widgets/custom_appbar.dart';
 
@@ -13,79 +19,20 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  List<ProductModel> productList = [
-    ProductModel(
-      image: AppAssets.product1,
-      title: "Fruits & Vegetables",
-      color: Color(0xff53B175).withOpacity(0.2),
-      borderColor: Color(0xff53B175).withOpacity(0.7),
+  List<CategoryModel> categoriesList = [
+    CategoryModel(
+      categoryImage: AppAssets.product1,
+      categoryName: "Fruits & Vegetables",
     ),
-    ProductModel(
-      image: AppAssets.product2,
-      title: "Cooking & Oil Ghee",
-      color: Color(0xffF8A44C).withOpacity(0.2),
-      borderColor: Color(0xffF8A44C).withOpacity(0.7),
+    CategoryModel(
+      categoryImage: AppAssets.product1,
+      categoryName: "Fruits & Vegetables",
     ),
-    ProductModel(
-      image: AppAssets.product3,
-      title: "Meat & Fish",
-      color: Color(0xffF7A593).withOpacity(0.2),
-      borderColor: Color(0xffF7A593).withOpacity(0.7),
+    CategoryModel(
+      categoryImage: AppAssets.product1,
+      categoryName: "Fruits & Vegetables",
     ),
-    ProductModel(
-      image: AppAssets.product4,
-      title: "Bakery & Snakes",
-      color: Color(0xffD3B0E0).withOpacity(0.2),
-      borderColor: Color(0xffD3B0E0).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product5,
-      title: "Beverages",
-      color: Color(0xffFDE598).withOpacity(0.2),
-      borderColor: Color(0xffFDE598).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product6,
-      title: "Dairy & Eggs",
-      color: Color(0xffB7DFF5).withOpacity(0.2),
-      borderColor: Color(0xffB7DFF5).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product1,
-      title: "Fruits & Vegetables",
-      color: Color(0xff53B175).withOpacity(0.2),
-      borderColor: Color(0xff53B175).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product2,
-      title: "Cooking & Oil Ghee",
-      color: Color(0xffF8A44C).withOpacity(0.2),
-      borderColor: Color(0xffF8A44C).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product3,
-      title: "Meat & Fish",
-      color: Color(0xffF7A593).withOpacity(0.2),
-      borderColor: Color(0xffF7A593).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product4,
-      title: "Bakery & Snakes",
-      color: Color(0xffD3B0E0).withOpacity(0.2),
-      borderColor: Color(0xffD3B0E0).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product5,
-      title: "Beverages",
-      color: Color(0xffFDE598).withOpacity(0.2),
-      borderColor: Color(0xffFDE598).withOpacity(0.7),
-    ),
-    ProductModel(
-      image: AppAssets.product6,
-      title: "Dairy & Eggs",
-      color: Color(0xffB7DFF5).withOpacity(0.2),
-      borderColor: Color(0xffB7DFF5).withOpacity(0.7),
-    ),
+
   ];
   @override
   Widget build(BuildContext context) {
@@ -112,61 +59,81 @@ class _ExploreScreenState extends State<ExploreScreen> {
               ),
             ),
             SizedBox(height: 20),
-            Expanded(
-              child: GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 15,
-                  mainAxisSpacing: 15,
-                  mainAxisExtent: 195,
-                ),
-                itemCount: productList.length,
-                itemBuilder: (BuildContext context, int index) {
-                  return GestureDetector(
-                    onTap: (){
-                      Navigator.push(context, MaterialPageRoute(builder: (context)=>BeveragesScreen()));
-                    },
-                    child: Container(
-                      width: 175,
-                      height: 190,
-                      decoration: BoxDecoration(
-                        color: productList[index].color,
-                        borderRadius: .circular(18),
-                        border: Border.all(
-                          color: productList[index].borderColor
-                        )
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(20.0),
-                        child: Column(
-                          mainAxisAlignment: .center,
-                          crossAxisAlignment: .center,
-                          children: [
-                            Image.asset(
-                              productList[index].image.toString(),
-                              width: 115,
-                              height: 78,
-                            ),
-                            SizedBox(height: 20),
-                            Text(
-                              productList[index].title.toString(),
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 18,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
+
+            StreamProvider.value(value: CategoryService().getAllCategory(),
+                initialData: [CategoryModel()],
+              builder: (context , child){
+                List<CategoryModel> categoryList = context.watch<List<CategoryModel>>();
+               return Expanded(
+                 child: GridView.builder(
+                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                     crossAxisCount: 2,
+                     crossAxisSpacing: 15,
+                     mainAxisSpacing: 15,
+                     mainAxisExtent: 280,
+                   ),
+                   itemCount: categoryList.length,
+                   itemBuilder: (BuildContext context, int index) {
+                     return GestureDetector(
+                       onTap: (){
+                         // Navigator.push(context, MaterialPageRoute(builder: (context)=>BeveragesScreen()));
+                       },
+                       child: CustomCategoryContainer(
+                         category: categoryList[index],
+                           categoryId: categoryList[index].docId.toString(),
+                           image: (categoryList[index].categoryImage != null && categoryList[index].categoryImage!.isNotEmpty)
+                               ? categoryList[index].categoryImage!
+                               : categoriesList[index % categoriesList.length].categoryImage.toString()  ,
+                           title: categoryList[index].categoryName.toString())
+                       // Container(
+                       //   width: 175,
+                       //   height: 190,
+                       //   decoration: BoxDecoration(
+                       //       color: Colors.teal,
+                       //       borderRadius: .circular(18),
+                       //       border: Border.all(
+                       //           color: Colors.black
+                       //       )
+                       //   ),
+                       //   child: Padding(
+                       //     padding: const EdgeInsets.all(20.0),
+                       //     child: Column(
+                       //       mainAxisAlignment: .center,
+                       //       crossAxisAlignment: .center,
+                       //       children: [
+                       //         Image.asset(
+                       //           (categoryList[index].categoryImage != null && categoryList[index].categoryImage!.isNotEmpty)
+                       //               ? categoryList[index].categoryImage!
+                       //               : categoriesList[index % categoriesList.length].categoryImage.toString(),
+                       //           width: 115,
+                       //           height: 78,
+                       //         ),
+                       //         SizedBox(height: 20),
+                       //         Text(
+                       //           categoryList[index].categoryName.toString(),
+                       //           textAlign: TextAlign.center,
+                       //           style: TextStyle(
+                       //             fontWeight: FontWeight.w900,
+                       //             fontSize: 18,
+                       //           ),
+                       //         ),
+                       //       ],
+                       //     ),
+                       //   ),
+                       // ),
+                     );
+                   },
+                 ),
+               );
+              },
             ),
+
           ],
         ),
       ),
+      floatingActionButton: FloatingActionButton(onPressed: (){
+        Navigator.push(context, MaterialPageRoute(builder: (context)=>AddCategoryScreen()));
+      },child: Icon(Icons.add),),
     );
   }
 }

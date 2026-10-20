@@ -1,10 +1,14 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:grocery_app/Screens/Home/product_detail.dart';
+import 'package:grocery_app/Screens/admin/add_product.dart';
+import 'package:grocery_app/Services/productService.dart';
 import 'package:grocery_app/Utils/app_assets.dart';
 import 'package:grocery_app/Utils/app_colors.dart';
 import 'package:grocery_app/Widgets/custom_container.dart';
 import 'package:grocery_app/Widgets/custom_groceries_row.dart';
+import 'package:grocery_app/model/productModel.dart';
+import 'package:provider/provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -28,17 +32,12 @@ class _HomeScreenState extends State<HomeScreen> {
         price: 4.99
     ),
     CustomContainer(
-        image: AppAssets.appleImage,
-        title: "Red Apple",
-        subTitle: "1kg, Price",
-        price: 4.99
-    ),
-    CustomContainer(
         image: AppAssets.bananaImage,
         title: "Organic Bananas",
         subTitle: "7pcs, Price",
         price: 4.99
     ),
+
   ];
 
   List<CustomContainer> sellingList = [
@@ -183,29 +182,43 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               SizedBox(height: 10,),
-              SizedBox(
-                height: 250,
-                child: ListView.builder(
-                  itemCount: exclusiveList.length,
-                  scrollDirection: Axis.horizontal,
-                    itemBuilder: (BuildContext context, int index){
-                  return Padding(
-                    padding: const EdgeInsets.all(12.0),
-                    child: GestureDetector(
-                      onTap: (){
-                        Navigator.push(context,
-                        MaterialPageRoute(builder: (context)=> ProductDetailScreen())
-                        );
-                      },
-                      child: CustomContainer(
-                          image: exclusiveList[index].image.toString(),
-                          title: exclusiveList[index].title.toString(),
-                          subTitle: exclusiveList[index].subTitle.toString(),
-                          price: exclusiveList[index].price),
-                    ),
+              StreamProvider.value(value: ProductService().getAllProduct(),
+                initialData: [ProductModel()],
+                builder: (context , child){
+                  List<ProductModel> productList = context.watch<List<ProductModel>>();
+                  return SizedBox(
+                    height: 290,
+                    child: ListView.builder(
+                        itemCount: productList.length,
+                        scrollDirection: Axis.horizontal,
+                        itemBuilder: (BuildContext context, int index){
+                          return Padding(
+                            padding: const EdgeInsets.all(12.0),
+                            child: GestureDetector(
+                              onTap: (){
+                                // Navigator.push(context,
+                                //     MaterialPageRoute(builder: (context)=> ProductDetailScreen())
+                                // );
+                              },
+                              child: CustomContainer(
+                                onTap: (){
+                                  Navigator.push(context,MaterialPageRoute(builder: (context) => ProductDetailScreen(model: productList[index],)));
+                                },
+                                  product: productList[index],
+                                  productID : productList[index].docId.toString() ,
+                                  image:(productList[index].productImage != null && productList[index].productImage!.isNotEmpty)
+                                  ? productList[index].productImage!
+                                  : exclusiveList[index % exclusiveList.length].image.toString() ,
+                                  title: productList[index].productName.toString(),
+                                  subTitle: productList[index].productWeight.toString(),
+                                  price: double.parse(productList[index].productPrice.toString())),
+                            ),
+                          );
+                        }),
                   );
-                }),
+                },
               ),
+
               SizedBox(height: 10,),
               Row(
                 mainAxisAlignment: .spaceBetween,
@@ -234,7 +247,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         padding: const EdgeInsets.all(12.0),
                         child: GestureDetector(
                           onTap: (){
-                            Navigator.push(context, MaterialPageRoute(builder: (context)=> ProductDetailScreen()));
+                            // Navigator.push(context, MaterialPageRoute(builder: (context)=> ProductDetailScreen()));
                           },
                           child: CustomContainer(
                               image: sellingList[index].image.toString(),
@@ -303,6 +316,7 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               SizedBox(height: 10,),
 
+
               SizedBox(
                 height: 250,
                 child: ListView.builder(
@@ -313,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         padding: const EdgeInsets.all(12.0),
                         child: GestureDetector(
                           onTap: (){
-                            Navigator.push(context,MaterialPageRoute(builder: (context)=>ProductDetailScreen()));
+                            // Navigator.push(context,MaterialPageRoute(builder: (context)=>ProductDetailScreen()));
                           },
                           child: CustomContainer(
                               image: lastList[index].image.toString(),
@@ -329,6 +343,12 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+      floatingActionButton: FloatingActionButton(
+          child: Icon(Icons.add),
+          onPressed: (){
+        Navigator.push(context, MaterialPageRoute(builder: (context)=> AddProductScreen())
+        );
+      }),
     );
   }
 }

@@ -1,13 +1,4 @@
-// To parse this JSON data, do
-//
-//     final categoryModel = categoryModelFromJson(jsonString);
-
 import 'dart:convert';
-
-CategoryModel categoryModelFromJson(String str) => CategoryModel.fromJson(json.decode(str));
-
-String categoryModelToJson(CategoryModel data) => json.encode(data.toJson());
-
 class CategoryModel {
   final String? docId;
   final String? categoryImage;
@@ -31,8 +22,8 @@ class CategoryModel {
     stock: json["stock"],
   );
 
-  Map<String, dynamic> toJson() => {
-    "docId": docId,
+  Map<String, dynamic> toJson(String categoryId) => {
+    "docId": categoryId ,
     "categoryImage": categoryImage,
     "categoryName": categoryName,
     "stock": stock,

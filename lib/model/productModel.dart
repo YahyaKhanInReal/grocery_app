@@ -1,45 +1,49 @@
-// To parse this JSON data, do
-//
-//     final productModel = productModelFromJson(jsonString);
-
 import 'dart:convert';
-
-ProductModel productModelFromJson(String str) => ProductModel.fromJson(json.decode(str));
-
-String productModelToJson(ProductModel data) => json.encode(data.toJson());
 
 class ProductModel {
   final String? docId;
   final String? productImage;
   final String? productName;
-  final String? productDescription;
+  final String? productWeight;
   final double? productPrice;
+  final String? productDetails;
+  final int? productNutrition;
+  final bool? productStock;
   final int? createdAt;
 
   ProductModel({
     this.docId,
     this.productImage,
     this.productName,
-    this.productDescription,
+    this.productWeight,
     this.productPrice,
+    this.productDetails,
+    this.productNutrition,
+    this.productStock,
     this.createdAt,
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) => ProductModel(
-    docId: json["docId"],
+    docId: json["docID"],
     productImage: json["productImage"],
     productName: json["productName"],
-    productDescription: json["productDescription"],
-    productPrice: json["productPrice"]?.toDouble(),
-    createdAt: json["createdAt"],
+    productWeight: json["productWeight"],
+    productPrice: json["productPrice"],
+    productDetails: json["productDetails"],
+    productNutrition: json["productNutrition"],
+    productStock: json["productStock"],
+    createdAt: json["createdAT"],
   );
 
-  Map<String, dynamic> toJson() => {
-    "docId": docId,
+  Map<String, dynamic> toJson(String productId) => {
+    "docID": productId,
     "productImage": productImage,
     "productName": productName,
-    "productDescription": productDescription,
+    "productWeight": productWeight,
     "productPrice": productPrice,
-    "createdAt": createdAt,
+    "productDetails": productDetails,
+    "productNutrition": productNutrition,
+    "productStock": productStock,
+    "createdAT": createdAt,
   };
 }

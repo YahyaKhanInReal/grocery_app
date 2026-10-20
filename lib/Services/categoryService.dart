@@ -5,9 +5,10 @@ class CategoryService {
   String categoryCollection = "category";
   //Create Category
   Future createCategory(CategoryModel model) async {
-    return await FirebaseFirestore.instance
+    final docRef = FirebaseFirestore.instance
         .collection(categoryCollection)
-        .add(model.toJson());
+        .doc();
+    await docRef.set(model.toJson(docRef.id));
   }
   //Update Category
 
@@ -38,44 +39,19 @@ class CategoryService {
   }
 
   //GetAll Category
+
   Stream<List<CategoryModel>> getAllCategory() {
     return FirebaseFirestore.instance
         .collection(categoryCollection)
         .snapshots()
         .map(
-          (categoryList) => categoryList.docs
-              .map(
-                (categoryJson) => CategoryModel.fromJson(categoryJson.data()),
-              )
-              .toList(),
-        );
-  }
-  //InStock Category
-  Stream<List<CategoryModel>> getInStockCategory() {
-    return FirebaseFirestore.instance
-        .collection(categoryCollection)
-    .where("stock", isEqualTo: true)
-        .snapshots()
-        .map(
-          (categoryList) => categoryList.docs
-          .map(
-            (categoryJson) => CategoryModel.fromJson(categoryJson.data()),
-      )
-          .toList(),
+          (snapshot) => snapshot.docs.map((doc) {
+        return CategoryModel.fromJson({
+          ...doc.data(),
+          'docId': doc.id,
+        });
+      }).toList(),
     );
   }
-  //OutOfStock Category
-  Stream<List<CategoryModel>> getOutOfStockCategory() {
-    return FirebaseFirestore.instance
-        .collection(categoryCollection)
-        .where("stock", isEqualTo: false)
-        .snapshots()
-        .map(
-          (categoryList) => categoryList.docs
-          .map(
-            (categoryJson) => CategoryModel.fromJson(categoryJson.data()),
-      )
-          .toList(),
-    );
-  }
+
 }
