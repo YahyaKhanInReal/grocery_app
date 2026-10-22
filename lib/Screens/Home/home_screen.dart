@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 builder: (context , child){
                   List<ProductModel> productList = context.watch<List<ProductModel>>();
                   return SizedBox(
-                    height: 290,
+                    height: 330,
                     child: ListView.builder(
                         itemCount: productList.length,
                         scrollDirection: Axis.horizontal,
@@ -201,6 +201,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 // );
                               },
                               child: CustomContainer(
+                                stock: productList[index].productStock,
                                 onTap: (){
                                   Navigator.push(context,MaterialPageRoute(builder: (context) => ProductDetailScreen(model: productList[index],)));
                                 },
@@ -239,7 +240,6 @@ class _HomeScreenState extends State<HomeScreen> {
               SizedBox(
                 height: 250,
                 child: ListView.builder(
-
                     itemCount: sellingList.length,
                     scrollDirection: Axis.horizontal,
                     itemBuilder: (BuildContext context, int index){

@@ -14,6 +14,7 @@ class CustomContainer extends StatelessWidget {
   final ProductModel? product;
   final VoidCallback? onEdit;
   final VoidCallback? onTap;
+  final bool? stock;
 
 
   const CustomContainer({
@@ -25,7 +26,9 @@ class CustomContainer extends StatelessWidget {
     this.productID,
     this.product,
     this.onEdit,
-    this.onTap
+    this.onTap,
+    this.stock
+
   });
 
   @override
@@ -121,7 +124,21 @@ class CustomContainer extends StatelessWidget {
                       Navigator.push(context,
                       MaterialPageRoute(builder: (context) => UpdateProductScreen(product: product!)));
                    },
-                       icon: Icon(Icons.edit))
+                       icon: Icon(Icons.edit)),
+                ],
+              ),
+              Row(
+                children: [
+                  Checkbox(
+                      value: product?.productStock,
+                      onChanged: (val)async{
+                        await ProductService().markStockProduct(
+                            productID!,
+                            val!);
+                      }),
+                  Text(stock == true ? "In Stock!" : "Out of Stock",style: TextStyle(
+                    color: stock == true ? Colors.green : Colors.red,
+                  ),),
                 ],
               )
             ],

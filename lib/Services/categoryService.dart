@@ -46,12 +46,22 @@ class CategoryService {
         .snapshots()
         .map(
           (snapshot) => snapshot.docs.map((doc) {
-        return CategoryModel.fromJson({
-          ...doc.data(),
-          'docId': doc.id,
-        });
-      }).toList(),
-    );
+            return CategoryModel.fromJson({...doc.data(), 'docId': doc.id});
+          }).toList(),
+        );
   }
 
+  //Get Category
+  Future<List<CategoryModel>> getCategory() {
+    return FirebaseFirestore.instance
+        .collection(categoryCollection)
+        .get()
+        .then(
+          (categoryList) => categoryList.docs
+              .map(
+                (categoryJson) => CategoryModel.fromJson(categoryJson.data()),
+              )
+              .toList(),
+        );
+  }
 }

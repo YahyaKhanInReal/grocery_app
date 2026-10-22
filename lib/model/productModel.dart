@@ -2,6 +2,7 @@ import 'dart:convert';
 
 class ProductModel {
   final String? docId;
+  final String? categoryId;
   final String? productImage;
   final String? productName;
   final String? productWeight;
@@ -13,6 +14,7 @@ class ProductModel {
 
   ProductModel({
     this.docId,
+    this.categoryId,
     this.productImage,
     this.productName,
     this.productWeight,
@@ -25,6 +27,7 @@ class ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) => ProductModel(
     docId: json["docID"],
+    categoryId: json["categoryId"],
     productImage: json["productImage"],
     productName: json["productName"],
     productWeight: json["productWeight"],
@@ -37,6 +40,7 @@ class ProductModel {
 
   Map<String, dynamic> toJson(String productId) => {
     "docID": productId,
+    "categoryId": categoryId,
     "productImage": productImage,
     "productName": productName,
     "productWeight": productWeight,

@@ -1,16 +1,38 @@
 import 'package:flutter/material.dart';
+import 'package:grocery_app/Screens/Home/product_detail.dart';
+import 'package:grocery_app/Services/categoryService.dart';
+import 'package:grocery_app/Services/productService.dart';
 import 'package:grocery_app/Utils/app_assets.dart';
 import 'package:grocery_app/Widgets/custom_container.dart';
+import 'package:grocery_app/model/categoryModel.dart';
+import 'package:grocery_app/model/productModel.dart';
+import 'package:provider/provider.dart';
 import '../../Widgets/custom_appbar.dart';
 
 class BeveragesScreen extends StatefulWidget {
-  const BeveragesScreen({super.key});
+  final CategoryModel model;
+  const BeveragesScreen({super.key, required this.model});
 
   @override
   State<BeveragesScreen> createState() => _BeveragesScreenState();
 }
 
 class _BeveragesScreenState extends State<BeveragesScreen> {
+  List<CustomContainer> exclusiveList = [
+    CustomContainer(
+        image: AppAssets.bananaImage,
+        title: "Organic Bananas",
+        subTitle: "7pcs, Price",
+        price: 4.99
+    ),
+    CustomContainer(
+        image: AppAssets.bananaImage,
+        title: "Organic Bananas",
+        subTitle: "7pcs, Price",
+        price: 4.99
+    ),
+
+  ];
   List<CustomContainer> beveragesList = [
     CustomContainer(
         image: AppAssets.cokeImage,
@@ -57,39 +79,52 @@ class _BeveragesScreenState extends State<BeveragesScreen> {
             child: Padding(
               padding: const EdgeInsets.all(10.0),
               child: CustomAppBar(
-                title: "Beverages",
+                title: "${widget.model.categoryName}",
                 leading: IconButton(onPressed: (){
                   Navigator.pop(context);
                 }, icon: Icon(Icons.arrow_back)),
                 icon: Image.asset(AppAssets.filterIcon,width: 16,height: 17,),
               ),
             )),
-      body: Column(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: GridView.builder(
-                itemCount: beveragesList.length,
-                  gridDelegate:
-                  SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                    crossAxisSpacing: 15,
-                    mainAxisSpacing: 15,
-                    mainAxisExtent: 220,
-                  ),
-                  itemBuilder: (BuildContext context,int index){
-                    return CustomContainer(
-                        image: beveragesList[index].image.toString(),
-                        title: beveragesList[index].title.toString(),
-                        subTitle: beveragesList[index].subTitle.toString(),
-                        price: beveragesList[index].price
-                    );
-                  }),
-            ),
-          )
-        ],
+      body:  StreamProvider<List<ProductModel>>.value(
+        value: ProductService().getProductByCategoryId(widget.model.docId.toString()),
+        initialData: [],
+        builder: (context , child){
+          List<ProductModel> productList = context.watch<List<ProductModel>>();
+          return SizedBox(
+            height: 290,
+            child: ListView.builder(
+                itemCount: productList.length,
+                scrollDirection: Axis.horizontal,
+                itemBuilder: (BuildContext context, int index){
+                  return Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: GestureDetector(
+                      onTap: (){
+                        // Navigator.push(context,
+                            // MaterialPageRoute(builder: (context)=> BeveragesScreen(model: null,))
+                        // );
+                      },
+                      child: CustomContainer(
+                          onTap: (){
+                            Navigator.push(context,MaterialPageRoute(builder: (context) => ProductDetailScreen(model: productList[index],)));
+                          },
+                          product: productList[index],
+                          productID : productList[index].docId.toString() ,
+                          image:(productList[index].productImage != null && productList[index].productImage!.isNotEmpty)
+                              ? productList[index].productImage!
+                              : exclusiveList[index % exclusiveList.length].image.toString() ,
+                          title: productList[index].productName.toString(),
+                          subTitle: productList[index].productWeight.toString(),
+                          price: double.parse(productList[index].productPrice.toString())),
+                    ),
+                  );
+                }),
+          );
+        },
       ),
+      
+      
     );
   }
 }

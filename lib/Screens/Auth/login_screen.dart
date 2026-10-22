@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:grocery_app/Screens/Auth/signup_screen.dart';
 import 'package:grocery_app/Screens/Home/bottom_bar.dart';
 import 'package:grocery_app/Screens/Home/home_screen.dart';
+import 'package:grocery_app/Services/authService.dart';
 import 'package:grocery_app/Utils/app_assets.dart';
 import 'package:grocery_app/Utils/app_colors.dart';
 import 'package:grocery_app/Widgets/custom_button.dart';
@@ -15,6 +16,9 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  TextEditingController emailController = TextEditingController();
+  TextEditingController passwordController = TextEditingController();
+  bool isLoading = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,7 +56,9 @@ class _LoginScreenState extends State<LoginScreen> {
               fontWeight: FontWeight.w900,
               fontSize: 16,
             ),),
-            CustomInputField(hintText: "yahya@gmail.com",),
+            CustomInputField(
+              controller: emailController,
+              hintText: "Enter your Email",),
             SizedBox(height: 30,),
             Text("Password",style: TextStyle(
               color: AppColors.greyColor,
@@ -60,7 +66,8 @@ class _LoginScreenState extends State<LoginScreen> {
               fontWeight: FontWeight.w900,
             ),),
             CustomInputField(
-              hintText: "********",
+              controller: passwordController,
+              hintText: "Enter your Password",
               suffixIcon: Icon(Icons.visibility_off),
             ),
             SizedBox(height: 15,),
@@ -68,11 +75,47 @@ class _LoginScreenState extends State<LoginScreen> {
                 alignment: AlignmentGeometry.centerEnd,
                 child: Text("Forgot Password?")),
             SizedBox(height: 20,),
+            isLoading ? Center(child: CircularProgressIndicator(),) :
             Align(
                 alignment: Alignment.center,
-                child: CustomButton("Login", () {
-                  Navigator.pushReplacement(context,
-                  MaterialPageRoute(builder: (context) => BottomBarScreen()));
+                child: CustomButton("Login", () async {
+                  try{
+                    setState(() {
+                      isLoading = true ;
+                    });
+                    await AuthService().loginUser(
+                        email: emailController.text,
+                        password: passwordController.text)
+                        .then((val){
+                          if(val.emailVerified == true){
+                             Navigator.push(context,
+                             MaterialPageRoute(builder: (context) => BottomBarScreen()));
+                          }else{
+                            return showDialog(context: context,
+                                builder: (BuildContext context){
+                              return AlertDialog(
+                                title: Text("Not Verified"),
+                                content: Text("PLease verify your email"),
+                                actions: [
+                                  TextButton(onPressed: (){
+                                    Navigator.pop(context);
+                                    setState(() {
+                                      isLoading = false;
+                                    });
+                                  }, child: Text("Back"))
+                                ],
+                              );
+                                });
+                          }
+                    });
+                  }catch(e){
+                    setState(() {
+                      isLoading = false;
+                    });
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(e.toString())));
+                  }
+
                 })),
             SizedBox(height: 20,),
             Row(

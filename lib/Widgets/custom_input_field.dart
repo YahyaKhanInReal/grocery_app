@@ -5,11 +5,13 @@ class CustomInputField extends StatelessWidget {
   final String hintText;
   final Widget? prefixIcon;
   final Widget? suffixIcon;
-  const CustomInputField( {super.key, required this.hintText, this.prefixIcon, this.suffixIcon});
+  final TextEditingController? controller;
+  const CustomInputField( {super.key, required this.hintText, this.prefixIcon, this.suffixIcon, this.controller});
 
   @override
   Widget build(BuildContext context) {
     return TextField(
+      controller: controller,
       decoration: InputDecoration(
         hint: Text(hintText,style: TextStyle(
           color: AppColors.darkColor,

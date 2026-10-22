@@ -76,7 +76,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                    itemBuilder: (BuildContext context, int index) {
                      return GestureDetector(
                        onTap: (){
-                         // Navigator.push(context, MaterialPageRoute(builder: (context)=>BeveragesScreen()));
+                         Navigator.push(context, MaterialPageRoute(builder: (context)=>BeveragesScreen(model: categoryList[index],)));
                        },
                        child: CustomCategoryContainer(
                          category: categoryList[index],
@@ -85,42 +85,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                                ? categoryList[index].categoryImage!
                                : categoriesList[index % categoriesList.length].categoryImage.toString()  ,
                            title: categoryList[index].categoryName.toString())
-                       // Container(
-                       //   width: 175,
-                       //   height: 190,
-                       //   decoration: BoxDecoration(
-                       //       color: Colors.teal,
-                       //       borderRadius: .circular(18),
-                       //       border: Border.all(
-                       //           color: Colors.black
-                       //       )
-                       //   ),
-                       //   child: Padding(
-                       //     padding: const EdgeInsets.all(20.0),
-                       //     child: Column(
-                       //       mainAxisAlignment: .center,
-                       //       crossAxisAlignment: .center,
-                       //       children: [
-                       //         Image.asset(
-                       //           (categoryList[index].categoryImage != null && categoryList[index].categoryImage!.isNotEmpty)
-                       //               ? categoryList[index].categoryImage!
-                       //               : categoriesList[index % categoriesList.length].categoryImage.toString(),
-                       //           width: 115,
-                       //           height: 78,
-                       //         ),
-                       //         SizedBox(height: 20),
-                       //         Text(
-                       //           categoryList[index].categoryName.toString(),
-                       //           textAlign: TextAlign.center,
-                       //           style: TextStyle(
-                       //             fontWeight: FontWeight.w900,
-                       //             fontSize: 18,
-                       //           ),
-                       //         ),
-                       //       ],
-                       //     ),
-                       //   ),
-                       // ),
                      );
                    },
                  ),

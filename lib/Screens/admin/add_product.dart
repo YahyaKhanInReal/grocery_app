@@ -2,11 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:grocery_app/Services/categoryService.dart';
 import 'package:grocery_app/Services/cloudinaryService.dart';
 import 'package:grocery_app/Services/productService.dart';
 import 'package:grocery_app/Utils/app_colors.dart';
 import 'package:grocery_app/Widgets/custom_appbar.dart';
 import 'package:grocery_app/Widgets/custom_button.dart';
+import 'package:grocery_app/model/categoryModel.dart';
 import 'package:grocery_app/model/productModel.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -23,8 +25,22 @@ class _AddProductScreenState extends State<AddProductScreen> {
   TextEditingController weightController = TextEditingController();
   TextEditingController detailsController = TextEditingController();
   TextEditingController nutritionController = TextEditingController();
+  List<CategoryModel> categoryList = [];
+  CategoryModel? selectedCategory;
   bool isLoading = false;
   XFile? selectedImage;
+
+
+  @override
+  void initState(){
+    super.initState();
+    CategoryService().getCategory()
+    .then((value){
+      setState(() {
+        categoryList = value;
+      });
+    });
+  }
 
   void _showImagePickerOption(BuildContext context){
     showModalBottomSheet(context: context, builder: (BuildContext context){
@@ -175,8 +191,21 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     )
                 )),
               ),
+              SizedBox(height: 10),
+              DropdownButtonFormField(
+                hint: Text("Select Category"),
+                  items: categoryList.map((category){
+                    return DropdownMenuItem(
+                      value:  category,
+                        child: Text(category.categoryName.toString()));
+                  }).toList(),
+                  onChanged: (val){
+                    setState(() {
+                      selectedCategory = val;
+                    });
+                  }),
               SizedBox(height: 20),
-        
+
               isLoading ? Center(child: CircularProgressIndicator(),)
               : CustomButton("Add Product", () async {
                 try {
@@ -192,6 +221,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   }
                   await ProductService().createProduct(
                     ProductModel(
+                      categoryId: selectedCategory!.docId.toString(),
                       productName: nameController.text,
                       productPrice: double.parse(priceController.text),
                       productDetails: detailsController.text,
