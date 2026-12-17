@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:grocery_app/Services/productService.dart';
 import 'package:grocery_app/Utils/app_assets.dart';
 import 'package:grocery_app/Utils/app_colors.dart';
 import 'package:grocery_app/Widgets/custom_button.dart';
@@ -16,6 +17,17 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   int quantity = 1;
   bool isShowDetail = false;
   bool isShowNutrition = false;
+  late bool isFavorite;
+  late bool isExclusive;
+  late bool isBestSelling;
+
+  void initState(){
+    super.initState();
+    isBestSelling = widget.model.bestSelling ?? false;
+    isExclusive = widget.model.exclusiveOffer ?? false;
+    isFavorite = widget.model.favorite?.contains("07") ?? false;
+  }
+
   void _increaseQuantity(){
     setState((){
       quantity++;
@@ -68,7 +80,6 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget build(BuildContext context) {
     final double totalPrice = widget.model.productPrice! * quantity;
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Column(
@@ -109,7 +120,46 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                   "${widget.model.productWeight}, Price",
                   style: TextStyle(color: AppColors.greyColor),
                 ),
-                trailing: Icon(Icons.favorite_border, color: AppColors.greyColor),
+                trailing:  IconButton(
+                  onPressed: () async {
+                    final String userId = "08";
+                    final String? docId = widget.model.docId;
+                    if (docId == null || docId.isEmpty) return;
+
+                    final bool previousStatus = isFavorite;
+                    setState(() {
+                      isFavorite = !isFavorite;
+                    });
+
+                    final messenger = ScaffoldMessenger.of(context);
+                    try {
+                      if (previousStatus) {
+                        await ProductService().getRemoveFromFavorite(
+                          userID: userId,
+                          productID: docId,
+                        );
+                      } else {
+                        await ProductService().getAddToFavorite(
+                          userID: userId,
+                          productID: docId,
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        setState(() {
+                          isFavorite = previousStatus;
+                        });
+                        messenger.showSnackBar(
+                          SnackBar(content: Text("Error updating favorite: $e")),
+                        );
+                      }
+                    }
+                  },
+                  icon: Icon(
+                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                    color: isFavorite ? Colors.red : null,
+                  ),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -253,11 +303,52 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                 ),
               ),
               SizedBox(height: 30,),
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Row(
+                  mainAxisAlignment: .spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Checkbox(
+                            value: isExclusive,
+                            onChanged: (val)async{
+                              final newValue = val ?? false;
+                              setState(() {
+                                isExclusive = newValue  ;
+                              });
+                              await ProductService().markExclusiveProduct(
+                                  widget.model.docId.toString(),
+                                  newValue);
+                            }),
+                        Text("Exclusive Product")
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Checkbox(
+                            value: isBestSelling,
+                            onChanged: (val)async{
+                              final newValue = val ?? false;
+                              setState(() {
+                                isBestSelling = newValue ;
+                              });
+                              await ProductService().markBestSellingProduct(
+                                  widget.model.docId.toString(),
+                                  newValue);
+                            }),
+                        Text("Best Selling ")
+                      ],
+                    )
+                  ],
+                ),
+              ),
+              SizedBox(height: 20),
               CustomButton("Add to Basket", (){})
             ],
           ),
         ),
-      ),
-    );
+      ),);
+
   }
 }

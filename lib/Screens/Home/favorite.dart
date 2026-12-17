@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:grocery_app/Services/productService.dart';
 import 'package:grocery_app/Utils/app_assets.dart';
 import 'package:grocery_app/Utils/app_colors.dart';
 import 'package:grocery_app/Widgets/custom_button.dart';
 import 'package:grocery_app/model/favoritemodel.dart';
+import 'package:grocery_app/model/productModel.dart';
+import 'package:provider/provider.dart';
 import '../../Widgets/custom_appbar.dart';
 
 class FavoriteScreen extends StatefulWidget {
@@ -13,42 +16,46 @@ class FavoriteScreen extends StatefulWidget {
 }
 
 class _FavoriteScreenState extends State<FavoriteScreen> {
-  List<FavoriteModel> favoriteList = [
-    FavoriteModel(
-        image: AppAssets.spriteImage,
-        title: "Sprite can",
-        subTitle: "325ml, Price",
-        price: 1.55,
-    ),
-    FavoriteModel(
-        image: AppAssets.cokeImage,
-        title: "Diet Coke",
-        subTitle: "355ml, Price",
-        price: 1.99
-    ),
-    FavoriteModel(
-        image: AppAssets.spriteImage,
-        title: "Apple & Grape Juice",
-        subTitle: "2L, Price",
-        price: 15.55
-    ),
-    FavoriteModel(
-        image: AppAssets.pepsiImage,
-        title: "Pepsi can",
-        subTitle: "325ml, Price",
-        price: 4.99
-    ),
-    FavoriteModel(
-        image: AppAssets.cocaColaImage,
-        title: "CocaCola can",
-        subTitle: "330ml, Price",
-        price: 4.99
-    ),
-  ];
+  Widget _buildProductImage(String? img){
+    if(img == null || img.isEmpty || img == 'null'){
+      return Container(
+        width: 70,
+        height: 70,
+        color: Colors.grey,
+        child: Icon(Icons.image,size: 50,),
+      );
+    }
+    if(img.startsWith('http://') || img.startsWith('https://')){
+      return Image.network(
+        img,
+        width: 70,
+        fit: .cover,
+        height: 70,
+        errorBuilder: (context , stackTrace ,error) => Container(
+          width: 70,
+          height: 70,
+          color: Colors.grey,
+          child: Icon(Icons.broken_image,size: 50,),
+        ),
+      );
+    }
+    return Image.asset(
+      img,
+      width: .infinity,
+      height: 70,
+      fit: .cover,
+      errorBuilder: (context , error , stackTrace) => Container(
+        width: .infinity,
+        height: 70,
+        color: Colors.grey,
+        child: Icon(Icons.image_not_supported , size: 50,),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark ;
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(70),
         child: Column(
@@ -63,46 +70,57 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            Expanded(
-              child: ListView.builder(
-                itemCount: favoriteList.length,
-                  itemBuilder: (BuildContext context , int index){
-                return Column(
-                  children: [
-                    ListTile(
-                      leading:Image.asset(favoriteList[index].image.toString(),width: 30,height: 55,),
-                      title:Text(favoriteList[index].title.toString(),style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w900,
-                        color: AppColors.darkColor
-                      ),),
-                      subtitle:Text(favoriteList[index].subTitle.toString(),style: TextStyle(
-                        color: AppColors.greyColor
-                      ),) ,
-                      trailing: Row(
-                        mainAxisSize: .min,
-                        children: [
-                          Text("\$${favoriteList[index].price}",style:
-                            TextStyle(
-                              fontSize: 16,
-                              fontWeight:FontWeight.w900,
-                                color: AppColors.darkColor
-                            ),),
-                          SizedBox(width: 6,),
-                          Icon(Icons.arrow_forward_ios,
-                            size: 18,
-                            color: AppColors.darkColor,
-                            fontWeight: FontWeight.w800,)
-                        ],
-                      ),
-                      contentPadding: EdgeInsets.all(10),
-                      horizontalTitleGap: 25,
-                    ),
-                    Divider(color: AppColors.greyColor.withOpacity(0.6),thickness: 1,)
-                  ],
-                );
-              }),
+            StreamProvider.value(
+                value: ProductService().getMyFavoriteProducts("08"),
+                  initialData: [ProductModel()],
+              builder: (context , child){
+                  List<ProductModel> favoriteList = context.watch<List<ProductModel>>();
+                  return  Expanded(
+                    child: ListView.builder(
+                        itemCount: favoriteList.length,
+                        itemBuilder: (BuildContext context , int index){
+                          return Column(
+                            children: [
+                              ListTile(
+                                leading:ClipRRect(
+                                  borderRadius: .circular(16),
+                                  child: _buildProductImage(favoriteList[index].productImage),
+                                ),
+                                title:Text(favoriteList[index].productName.toString(),style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w900,
+                                    color: isDark ? Colors.white : AppColors.darkColor
+                                ),),
+                                subtitle:Text(favoriteList[index].productWeight.toString(),style: TextStyle(
+                                    color: AppColors.greyColor
+                                ),) ,
+                                trailing: Row(
+                                  mainAxisSize: .min,
+                                  children: [
+                                    Text("\$${favoriteList[index].productPrice}",style:
+                                    TextStyle(
+                                        fontSize: 16,
+                                        fontWeight:FontWeight.w900,
+                                        color: isDark ? Colors.white : AppColors.darkColor
+                                    ),),
+                                    SizedBox(width: 6,),
+                                    Icon(Icons.arrow_forward_ios,
+                                      size: 18,
+                                      color: isDark ? Colors.white : AppColors.darkColor,
+                                      fontWeight: FontWeight.w800,)
+                                  ],
+                                ),
+                                contentPadding: EdgeInsets.all(10),
+                                horizontalTitleGap: 25,
+                              ),
+                              Divider(color: AppColors.greyColor.withOpacity(0.6),thickness: 1,)
+                            ],
+                          );
+                        }),
+                  );
+              },
             ),
+
             CustomButton("Add all to Cart", (){})
           ],
         ),

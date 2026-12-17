@@ -10,7 +10,7 @@ class UserModel {
   final String? userEmail;
   final String? userPassword;
   final String? createdAt;
-  // final String? userImage;
+  final String? userImage;
 
   UserModel({
     this.docId,
@@ -18,7 +18,7 @@ class UserModel {
     this.userEmail,
     this.createdAt,
     this.userPassword,
-    // this.userImage,
+    this.userImage,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -27,7 +27,7 @@ class UserModel {
     userName: json["userName"],
     userEmail: json["userEmail"],
     createdAt: json["createdAt"],
-    // userImage: json["userImage"],
+    userImage: json["userImage"],
   );
 
   Map<String, dynamic> toJson() => {
@@ -36,6 +36,6 @@ class UserModel {
     "userName": userName,
     "userEmail": userEmail,
     "createdAt": createdAt,
-    // "userImage": userImage,
+    "userImage": userImage,
   };
 }

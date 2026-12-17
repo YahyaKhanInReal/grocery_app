@@ -14,6 +14,7 @@ class CustomContainer extends StatelessWidget {
   final ProductModel? product;
   final VoidCallback? onEdit;
   final VoidCallback? onTap;
+  final VoidCallback? addToCart;
   final bool? stock;
 
 
@@ -27,12 +28,13 @@ class CustomContainer extends StatelessWidget {
     this.product,
     this.onEdit,
     this.onTap,
-    this.stock
+    this.stock, this.addToCart
 
   });
 
   @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark ;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -70,7 +72,7 @@ class CustomContainer extends StatelessWidget {
               Text(
                 title,
                 style: TextStyle(
-                  color: AppColors.darkColor,
+                  color: isDark ? Colors.white : AppColors.darkColor,
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
                 ),
@@ -89,12 +91,12 @@ class CustomContainer extends StatelessWidget {
                 mainAxisAlignment: .spaceBetween,
                 children: [
                   Text("\$$price",style: TextStyle(
-                    color: AppColors.darkColor,
+                    color: isDark ? Colors.white : AppColors.darkColor,
                     fontWeight: FontWeight.w900,
                     fontSize: 16
                   ),),
                   FloatingActionButton.small(
-                    onPressed: () {},
+                    onPressed: addToCart,
                     backgroundColor: AppColors.primaryColor,
                     elevation: 0,
                     foregroundColor: Colors.white,

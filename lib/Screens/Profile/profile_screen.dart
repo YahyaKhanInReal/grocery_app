@@ -1,17 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:grocery_app/Providers/theme_provider.dart';
 import 'package:grocery_app/Screens/Auth/login_screen.dart';
+import 'package:grocery_app/Screens/Profile/update_profile.dart';
 import 'package:grocery_app/Utils/app_assets.dart';
 import 'package:grocery_app/Utils/app_colors.dart';
 import 'package:grocery_app/Widgets/customListTile.dart';
+import 'package:provider/provider.dart';
 
-class ProfileScreen extends StatelessWidget {
+import '../../Providers/user_provider.dart';
+
+class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
   @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  @override
   Widget build(BuildContext context) {
+    var userProvider = Provider.of<UserProvider>(context);
+    var user = userProvider.getUser();
+    var themeProvider = Provider.of<ThemeProvider>(context);
+    bool isDark = Theme.of(context).brightness == Brightness.dark ;
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(12.0),
@@ -19,22 +32,27 @@ class ProfileScreen extends StatelessWidget {
             children: [
               SizedBox(height: 100 ,),
               CircleAvatar(
-                radius: 50,
-                backgroundImage: AssetImage(AppAssets.profileImage),
+                radius: 30,
+                backgroundImage: user.userImage != null && user.userImage!.startsWith('http')
+                    ? NetworkImage(user.userImage!) as ImageProvider
+                    : AssetImage(AppAssets.profileImage),
               ),
               SizedBox(height: 15,),
-              Text("Moran Mill",style:GoogleFonts.allerta(
+              Text("${user.userName}",style:GoogleFonts.allerta(
                 fontSize: 18,
                 fontWeight: FontWeight.w900
               ),),
-              Text("morganmill@gmail.com",style: TextStyle(
+              Text("${user.userEmail}",style: TextStyle(
                 color: Color(0xff848484)
               ),),
               SizedBox(height: 20,),
               SizedBox(
                 width: 145,
                 height: 52,
-                child: ElevatedButton(onPressed: (){},
+                child: ElevatedButton(onPressed: (){
+                  Navigator.push(context,
+                      MaterialPageRoute(builder: (context)=>UpdateProfileScreen()));
+                },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primaryColor,
                     foregroundColor: Colors.white,
@@ -55,7 +73,7 @@ class ProfileScreen extends StatelessWidget {
               CustomListTile(
                   leading: Image.asset(AppAssets.notificationIcon,width: 24 , height: 24,),
                   title: "Notifications",
-                  // trailing: Icon(Icons.arrow_forward_ios_outlined,)
+                  trailing: Icon(Icons.arrow_forward_ios_outlined,)
               ),
               Divider(
                 height: 1,
@@ -64,7 +82,7 @@ class ProfileScreen extends StatelessWidget {
               CustomListTile(
                 leading: Image.asset(AppAssets.fileIcon,width: 24 , height: 24,),
                 title: "Privacy Policy",
-                // trailing: Icon(Icons.arrow_forward_ios_outlined,)
+                trailing: Icon(Icons.arrow_forward_ios_outlined,)
               ),
               Divider(
                 height: 1,
@@ -73,7 +91,7 @@ class ProfileScreen extends StatelessWidget {
               CustomListTile(
                 leading: Image.asset(AppAssets.fileIcon,width: 24 , height: 24,),
                 title: "Terms and Conditions",
-                // trailing: Icon(Icons.arrow_forward_ios_outlined,)
+                trailing: Icon(Icons.arrow_forward_ios_outlined,)
               ),
               Divider(
                 height: 1,
@@ -82,7 +100,7 @@ class ProfileScreen extends StatelessWidget {
               CustomListTile(
                 leading: Image.asset(AppAssets.questionIcon,width: 24 , height: 24,),
                 title: "Help & support",
-                // trailing: Icon(Icons.arrow_forward_ios_outlined,)
+                trailing: Icon(Icons.arrow_forward_ios_outlined,)
               ),
               Divider(
                 height: 1,
@@ -91,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
               CustomListTile(
                 leading: Image.asset(AppAssets.shareIcon,width: 24 , height: 24,),
                 title: "Invite your friend",
-                // trailing: Icon(Icons.arrow_forward_ios_outlined,)
+                trailing: Icon(Icons.arrow_forward_ios_outlined,)
               ),
               Divider(
                 height: 1,
@@ -100,7 +118,11 @@ class ProfileScreen extends StatelessWidget {
               CustomListTile(
                 leading: Image.asset(AppAssets.darkModeIcon,width: 24 , height: 24,),
                 title: "Dark Mode",
-                // trailing: Icon(Icons.arrow_forward_ios_outlined,)
+                trailing: Switch(
+                    value: themeProvider.isDarkMode,
+                    onChanged: (bool value){
+                      themeProvider.toggleTheme(value);
+                    })
               ),
               SizedBox(height: 10,),
               SizedBox(
@@ -132,7 +154,7 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     )),
               )
-        
+
             ],
           ),
         ),

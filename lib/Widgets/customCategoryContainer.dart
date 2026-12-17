@@ -27,6 +27,7 @@ class CustomCategoryContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark ;
     return Container(
       alignment: .center,
 
@@ -71,7 +72,7 @@ class CustomCategoryContainer extends StatelessWidget {
                 title,
                 textAlign: .center,
                 style: TextStyle(
-                  color: AppColors.darkColor,
+                  color: isDark ? Colors.white : AppColors.darkColor,
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
                 ),

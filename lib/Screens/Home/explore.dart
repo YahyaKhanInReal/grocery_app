@@ -19,6 +19,8 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
+  TextEditingController searchController = TextEditingController();
+  String searchText = "";
   List<CategoryModel> categoriesList = [
     CategoryModel(
       categoryImage: AppAssets.product1,
@@ -35,9 +37,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   ];
   @override
+  void dispose(){
+    super.dispose();
+    searchController.dispose();
+  }
+  @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark ;
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(50),
         child: CustomAppBar(title: "Explore",leading: Text("")),
@@ -47,8 +54,23 @@ class _ExploreScreenState extends State<ExploreScreen> {
         child: Column(
           children: [
             TextField(
+              controller: searchController,
+              onChanged: (value){
+                setState(() {
+                  searchText = value.trim();
+                });
+              },
               decoration: InputDecoration(
-                hint: Text("Search store"),
+                hint: Text("Search store",style:TextStyle(
+                  color: isDark ? Colors.black : Colors.grey ,
+                ),),
+                suffixIcon: searchController.text.isNotEmpty ? IconButton(onPressed: (){
+                  searchController.clear();
+                  setState(() {
+                    searchText = "";
+                  });
+                }, icon:Icon(Icons.close))
+                : null,
                 fillColor: Color(0xffF2F3F2),
                 filled: true,
                 prefixIcon : Icon(Icons.search) ,
@@ -60,8 +82,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
             ),
             SizedBox(height: 20),
 
-            StreamProvider.value(value: CategoryService().getAllCategory(),
-                initialData: [CategoryModel()],
+            StreamProvider<List<CategoryModel>>.value(
+              value: searchText.isEmpty ?
+              CategoryService().getAllCategory()
+              : CategoryService().searchCategory(searchText) ,
+                initialData: [],
               builder: (context , child){
                 List<CategoryModel> categoryList = context.watch<List<CategoryModel>>();
                return Expanded(
@@ -70,7 +95,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                      crossAxisCount: 2,
                      crossAxisSpacing: 15,
                      mainAxisSpacing: 15,
-                     mainAxisExtent: 280,
+                     mainAxisExtent: 300,
                    ),
                    itemCount: categoryList.length,
                    itemBuilder: (BuildContext context, int index) {

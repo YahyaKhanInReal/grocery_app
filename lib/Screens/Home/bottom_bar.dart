@@ -24,11 +24,12 @@ class _BottomBarScreenState extends State<BottomBarScreen> {
   int screenIndex = 0;
   @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark ;
     return Scaffold(
       body: bottomBarList.elementAt(screenIndex),
       bottomNavigationBar: BottomNavigationBar(
         selectedItemColor: AppColors.primaryColor,
-        unselectedItemColor: AppColors.darkColor,
+        unselectedItemColor:isDark ? Colors.white : AppColors.darkColor,
         showUnselectedLabels: true,
         showSelectedLabels: true,
         type: .fixed,

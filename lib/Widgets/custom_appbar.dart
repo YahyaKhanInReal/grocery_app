@@ -9,7 +9,6 @@ class CustomAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
-      backgroundColor: Color(0xffFFFFFF),
       title: Text(title.toString(),style: TextStyle(
         fontSize: 20,
         fontWeight: FontWeight.bold,

@@ -92,7 +92,7 @@ class _BeveragesScreenState extends State<BeveragesScreen> {
         builder: (context , child){
           List<ProductModel> productList = context.watch<List<ProductModel>>();
           return SizedBox(
-            height: 290,
+            height: 325,
             child: ListView.builder(
                 itemCount: productList.length,
                 scrollDirection: Axis.horizontal,

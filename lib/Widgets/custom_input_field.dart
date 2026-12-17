@@ -10,11 +10,12 @@ class CustomInputField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    bool isDark = Theme.of(context).brightness == Brightness.dark;
     return TextField(
       controller: controller,
       decoration: InputDecoration(
         hint: Text(hintText,style: TextStyle(
-          color: AppColors.darkColor,
+          color: isDark ? Colors.white.withOpacity(0.3) :  AppColors.darkColor,
           fontWeight: FontWeight.w700,
           fontSize: 18
         ),),
